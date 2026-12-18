@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi Arah Hadap Kursi Kereta (PRD + UX Skill)</title>
+<style>
+/* Token mengikuti DESIGN-SYSTEM.md */
+:root{
+  --c-ink:#111; --c-muted:#4a4a4a; --c-line:#9a9a9a; --c-bg:#f4f4f2; --c-surface:#fff;
+  --c-primary:#0b5cab; --c-primary-ink:#fff; --c-ok:#1b6e3a; --c-ok-bg:#eef8f1; --c-bad:#a32020; --c-bad-bg:#fdf1f1;
+  --c-warn-bg:#fff8d6; --c-warn-line:#e0d28a; --c-focus:#f5a000; --c-taken:#e4e4e4;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  --r-sm:8px; --r-md:12px; --tap:44px;
+  --t-body:16px; --t-small:13px; --t-h2:20px; --t-h1:17px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:var(--t-body)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--c-ink);background:var(--c-bg)}
+.phone{max-width:430px;min-height:100vh;margin:0 auto;background:var(--c-surface);display:flex;flex-direction:column;border-inline:1px solid var(--c-line)}
+header{padding:var(--s3) var(--s4);border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:var(--s3)}
+header h1{font-size:var(--t-h1);margin:0;flex:1}
+.back{min-width:var(--tap);min-height:var(--tap);border:1px solid var(--c-line);background:#fff;border-radius:var(--r-sm);font-size:18px;cursor:pointer}
+.back[hidden]{visibility:hidden;display:block}
+.banner{background:var(--c-warn-bg);border-bottom:1px solid var(--c-warn-line);font-size:var(--t-small);padding:6px var(--s4)}
+.steps{display:flex;gap:var(--s1);padding:var(--s3) var(--s4) 0;margin:0;list-style:none}
+.steps li{flex:1;border-top:4px solid var(--c-line);padding-top:var(--s1);font-size:12px;color:var(--c-muted)}
+.steps li.on{border-color:var(--c-primary);color:var(--c-ink);font-weight:600}
+main{flex:1;padding:var(--s4)}
+main:focus{outline:none}
+h2{font-size:var(--t-h2);margin:0 0 var(--s3)}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1);font-size:14px}
+select,input{width:100%;min-height:var(--tap);padding:var(--s2) var(--s3);border:1px solid var(--c-line);border-radius:var(--r-sm);font:inherit;background:#fff;color:var(--c-ink)}
+.btn{display:block;width:100%;min-height:48px;margin-top:var(--s4);border:0;border-radius:var(--r-md);background:var(--c-primary);color:var(--c-primary-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{background:#6b7280;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--c-primary);border:1px solid var(--c-primary)}
+:focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
+.train{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--c-line);border-radius:var(--r-md);padding:var(--s3);margin-bottom:var(--s3);background:#fff;cursor:pointer;min-height:var(--tap)}
+.train small{display:block;color:var(--c-muted)}
+.row{display:flex;justify-content:space-between;gap:var(--s2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--s3)}
+.chip{min-height:var(--tap);padding:6px var(--s3);border:1px solid var(--c-line);border-radius:22px;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}
+.legend{display:flex;gap:var(--s3);flex-wrap:wrap;font-size:var(--t-small);margin:var(--s2) 0}
+.legend i{display:inline-block;width:18px;height:18px;vertical-align:middle;border:2px solid #333;border-radius:4px;margin-right:var(--s1)}
+.end{display:flex;justify-content:center;gap:var(--s2);background:#eef3f9;border:1px solid #c7d6e8;border-radius:var(--r-sm);padding:var(--s1);font-size:var(--t-small);font-weight:600}
+.coach{border:2px solid #333;border-radius:14px;padding:var(--s2);margin:var(--s2) 0}
+.srow{display:grid;grid-template-columns:28px 1fr 1fr 20px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.rn{font-size:12px;color:var(--c-muted);text-align:center}
+.seat{min-height:var(--tap);min-width:var(--tap);border:2px solid #333;border-radius:var(--r-sm);background:#fff;color:var(--c-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px}
+.seat .ar{font-size:15px}
+.seat.taken{background:repeating-linear-gradient(45deg,#ddd,#ddd 4px,#f2f2f2 4px,#f2f2f2 8px);border-style:dashed;color:#555}
+.seat.sel{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}
+.seat.dim{opacity:.3}
+.info{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--c-line);border-radius:var(--r-md);min-height:64px}
+.info.err{border-color:var(--c-bad);color:var(--c-bad);background:var(--c-bad-bg)}
+.info.okc{border-color:var(--c-ok);background:var(--c-ok-bg)}
+.empty{padding:var(--s4);border:1px dashed var(--c-line);border-radius:var(--r-md);text-align:center;color:var(--c-muted);margin:var(--s2) 0}
+.empty .btn{margin-top:var(--s2)}
+.bar{position:sticky;bottom:0;background:var(--c-surface);padding:var(--s3) var(--s4);border-top:1px solid var(--c-line)}
+.bar .btn{margin:0}
+table{width:100%;border-collapse:collapse;margin-top:var(--s2)}
+td{padding:var(--s2) 0;border-bottom:1px solid #e5e5e5;vertical-align:top}
+td:first-child{color:var(--c-muted);width:42%}
+.done{text-align:center;padding:var(--s4) 0}.done .tick{font-size:48px}
+.note{font-size:12px;color:var(--c-muted);margin:var(--s3) 0 0}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <button class="back" id="back" aria-label="Kembali ke layar sebelumnya">←</button>
+    <h1 id="title">Simulasi Pilih Kursi</h1>
+  </header>
+  <div class="banner" role="note">Prototipe konsep untuk tugas kuliah. Bukan aplikasi resmi KAI. Semua data adalah data contoh.</div>
+  <ol class="steps" id="steps" aria-label="Langkah pemesanan"></ol>
+  <main id="main" tabindex="-1"></main>
+  <div id="bar" class="bar" hidden></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script>
+/* Data contoh. Aturan arah hadap: baris 1-5 searah laju, baris 6-10 berlawanan (rekaan untuk simulasi). */
+const STATIONS=["Bandung","Gambir","Yogyakarta","Surabaya Gubeng","Semarang Tawang"];
+const ROWS=10, LET=["A","B","C","D"];
+const allFwd=[];for(let r=1;r<=5;r++)LET.forEach(l=>allFwd.push(r+l));
+const TRAINS=[
+ {id:"T1",name:"Kereta Contoh A",cls:"Ekonomi",dep:"07:00",arr:"10:30",price:150000,taken:["1A","2C","3B","4D","6A","7C","8B","9D","10A","5C"]},
+ {id:"T2",name:"Kereta Contoh B",cls:"Ekonomi",dep:"13:15",arr:"16:45",price:150000,taken:["1B","2A","4C","5D","6B","7D","9A","10C"]},
+ {id:"T3",name:"Kereta Contoh C",cls:"Ekonomi",dep:"19:40",arr:"23:10",price:150000,taken:allFwd.concat(["6C","8A"])}
+];
+const facing=r=>r<=5?"fwd":"bwd";
+const FLABEL={fwd:"Searah laju kereta",bwd:"Berlawanan arah laju kereta"};
+const FARROW={fwd:"↑",bwd:"↓"};
+const S={screen:1,from:"Bandung",to:"Gambir",date:"2026-12-05",train:null,seat:null,filter:"all",msg:null};
+const TITLES={1:"Cari Kereta",2:"Pilih Kereta",3:"Pilih Kursi",4:"Periksa Pesanan",5:"Selesai (Simulasi)"};
+const STEPN={1:"Cari",2:"Kereta",3:"Kursi",4:"Periksa",5:"Selesai"};
+const $=s=>document.querySelector(s);
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+const fmtDate=d=>new Date(d+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const say=t=>{$("#live").textContent="";setTimeout(()=>$("#live").textContent=t,30)};
+const isTaken=id=>S.train.taken.includes(id);
+function avail(dir){let n=0;for(let r=1;r<=ROWS;r++)if(facing(r)===dir)LET.forEach(l=>{if(!isTaken(r+l))n++});return n}
+
+function go(n){S.screen=n;render();$("#main").focus();window.scrollTo(0,0)}
+function render(){
+  $("#title").textContent=TITLES[S.screen];
+  document.title=TITLES[S.screen]+" · Simulasi Arah Hadap Kursi";
+  $("#back").hidden=S.screen===1||S.screen===5;
+  $("#steps").innerHTML=[1,2,3,4,5].map(i=>`<li class="${i<=S.screen?"on":""}" ${i===S.screen?'aria-current="step"':""}>${i}. ${STEPN[i]}</li>`).join("");
+  $("#bar").hidden=S.screen!==3;
+  ({1:s1,2:s2,3:s3,4:s4,5:s5})[S.screen]();
+}
+function s1(){
+  const opt=(a,v)=>a.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("");
+  $("#main").innerHTML=`<h2>Mau ke mana?</h2>
+   <label for="f">Stasiun asal</label><select id="f">${opt(STATIONS,S.from)}</select>
+   <label for="t">Stasiun tujuan</label><select id="t">${opt(STATIONS,S.to)}</select>
+   <label for="d">Tanggal berangkat</label><input id="d" type="date" value="${S.date}">
+   <div id="e1" class="info err" hidden role="alert"></div>
+   <button class="btn" id="go1">Cari kereta</button>
+   <p class="note">Satu penumpang, kelas Ekonomi (data contoh).</p>`;
+  $("#go1").onclick=()=>{S.from=$("#f").value;S.to=$("#t").value;S.date=$("#d").value;const e=$("#e1");
+    if(S.from===S.to){e.hidden=false;e.textContent="Stasiun asal dan tujuan tidak boleh sama. Ubah salah satunya.";return}
+    if(!S.date){e.hidden=false;e.textContent="Pilih tanggal berangkat.";return}
+    go(2)};
+}
+function s2(){
+  $("#main").innerHTML=`<h2>${S.from} → ${S.to}</h2><p class="note" style="margin-top:-8px">${fmtDate(S.date)}</p>
+  ${TRAINS.map(t=>`<button class="train" data-id="${t.id}"><div class="row"><b>${t.name}</b><b>${rp(t.price)}</b></div>
+   <small>${t.cls} · ${t.dep} – ${t.arr}</small></button>`).join("")}`;
+  document.querySelectorAll(".train").forEach(b=>b.onclick=()=>{S.train=TRAINS.find(t=>t.id===b.dataset.id);S.seat=null;S.msg=null;S.filter="all";go(3)});
+}
+function s3(focusId){
+  const rows=[];
+  for(let r=1;r<=ROWS;r++){
+    const cell=l=>{const id=r+l,tk=isTaken(id),f=facing(r),dim=S.filter!=="all"&&S.filter!==f;
+      const cls=["seat",tk?"taken":"",S.seat===id?"sel":"",dim?"dim":""].join(" ");
+      const lab=`Kursi ${id}, ${tk?"sudah terisi":"tersedia"}, ${FLABEL[f]}`;
+      return `<button class="${cls}" data-id="${id}" aria-label="${lab}" aria-pressed="${S.seat===id}"><span class="ar" aria-hidden="true">${FARROW[f]}</span><span aria-hidden="true">${id}</span></button>`};
+    rows.push(`<div class="srow"><div class="rn">${r}</div>${cell("A")}${cell("B")}<div></div>${cell("C")}${cell("D")}</div>`);
+  }
+  const nF=avail("fwd"),nB=avail("bwd");
+  const chip=(v,t)=>`<button class="chip" data-f="${v}" aria-pressed="${S.filter===v}">${t}</button>`;
+  const empty=S.filter!=="all"&&avail(S.filter)===0;
+  let info=`<div class="info" id="info">Ketuk kursi untuk melihat arah hadapnya.</div>`;
+  if(S.msg)info=`<div class="info err" id="info" role="alert">${S.msg}</div>`;
+  else if(S.seat){const f=facing(parseInt(S.seat));info=`<div class="info okc" id="info"><b>Kursi ${S.seat}</b><br>${FARROW[f]} ${FLABEL[f]}</div>`}
+  $("#main").innerHTML=`<p class="note" style="margin:0 0 8px">${S.train.name} · ${S.train.cls} · ${S.train.dep}</p>
+   <div class="chips" role="group" aria-label="Filter arah hadap">
+     ${chip("all","Semua kursi")}${chip("fwd",`↑ Searah laju (${nF})`)}${chip("bwd",`↓ Berlawanan (${nB})`)}</div>
+   <div class="legend"><span><i></i>Tersedia</span><span><i style="background:#ddd;border-style:dashed"></i>Terisi</span><span><i style="background:var(--c-primary);border-color:var(--c-primary)"></i>Dipilih</span></div>
+   <div class="legend"><span>↑ = kursi menghadap searah laju</span><span>↓ = menghadap berlawanan arah laju</span></div>
+   ${empty?`<div class="empty" id="empty"><p style="margin:0">Semua kursi dengan arah hadap ini sudah terisi di kereta ini.</p><button class="btn sec" id="showall">Tampilkan semua kursi</button></div>`:""}
+   <div class="end" aria-hidden="true">↑ DEPAN KERETA (arah laju)</div>
+   <div class="coach" role="group" aria-label="Denah gerbong, baris 1 di depan">${rows.join("")}</div>
+   <div class="end" aria-hidden="true">↓ BELAKANG KERETA</div>
+   ${info}`;
+  $("#bar").innerHTML=`<button class="btn" id="go3" ${S.seat?"":"disabled"}>${S.seat?`Lanjut dengan kursi ${S.seat}`:"Pilih kursi dulu"}</button>`;
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.filter=c.dataset.f;S.msg=null;s3();const k=document.querySelector(`.chip[data-f="${S.filter}"]`);k&&k.focus()});
+  document.querySelectorAll(".seat").forEach(b=>b.onclick=()=>{const id=b.dataset.id;
+    if(isTaken(id)){S.msg=`Kursi ${id} sudah terisi. Pilih kursi lain.`;S.seat=null;say(S.msg)}
+    else{S.msg=null;S.seat=id;say(`Kursi ${id}, ${FLABEL[facing(parseInt(id))]}, dipilih`)}
+    s3(id)});
+  const sa=$("#showall");if(sa)sa.onclick=()=>{S.filter="all";s3()};
+  $("#go3").onclick=()=>go(4);
+  if(focusId){const el=document.querySelector(`.seat[data-id="${focusId}"]`);el&&el.focus()}
+}
+function s4(){
+  const f=facing(parseInt(S.seat));
+  $("#main").innerHTML=`<h2>Periksa pesanan</h2><table>
+   <tr><td>Rute</td><td>${S.from} → ${S.to}</td></tr><tr><td>Tanggal</td><td>${fmtDate(S.date)}</td></tr>
+   <tr><td>Kereta</td><td>${S.train.name} (${S.train.cls})<br>${S.train.dep} – ${S.train.arr}</td></tr>
+   <tr><td>Kursi</td><td>${S.seat}</td></tr>
+   <tr><td>Arah hadap</td><td><b>${FARROW[f]} ${FLABEL[f]}</b></td></tr><tr><td>Harga</td><td>${rp(S.train.price)}</td></tr></table>
+   <button class="btn" id="ok4">Konfirmasi (simulasi)</button><button class="btn sec" id="ch4">Ganti kursi</button>
+   <p class="note">Tidak ada pembayaran sungguhan dan tidak ada data pribadi yang diminta.</p>`;
+  $("#ok4").onclick=()=>go(5);$("#ch4").onclick=()=>go(3);
+}
+function s5(){
+  const f=facing(parseInt(S.seat));
+  $("#main").innerHTML=`<div class="done"><div class="tick" aria-hidden="true">✓</div><h2>Simulasi selesai</h2>
+   <p>Kursi <b>${S.seat}</b> di ${S.train.name}<br>menghadap <b>${FLABEL[f].toLowerCase()}</b>.</p></div>
+   <button class="btn" id="again">Ulangi simulasi</button><p class="note">Ini bukan tiket. Tidak ada pemesanan yang dibuat.</p>`;
+  $("#again").onclick=()=>{S.train=null;S.seat=null;S.msg=null;S.filter="all";go(1)};
+}
+$("#back").onclick=()=>{if(S.screen>1){S.msg=null;go(S.screen-1)}};
+render();
+</script>
+</body>
+</html>
